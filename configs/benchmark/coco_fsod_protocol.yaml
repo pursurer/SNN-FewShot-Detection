@@ -1,0 +1,262 @@
+benchmark:
+  name: coco_fsod
+  version: 2026-03-10
+  owner: project
+  source:
+    protocol_repo: third_party/FsDet
+    benchmark_repo: third_party/FsDet
+    reference_files:
+      - third_party/FsDet/datasets/README.md
+      - third_party/FsDet/docs/TRAIN_INST.md
+      - third_party/FsDet/fsdet/data/builtin.py
+      - third_party/FsDet/fsdet/data/builtin_meta.py
+
+dataset:
+  name: COCO 2014
+  task: few_shot_object_detection
+  raw_layout:
+    image_dirs:
+      train: datasets/coco/train2014
+      val: datasets/coco/val2014
+    annotation_files:
+      train: datasets/coco/annotations/instances_train2014.json
+      val: datasets/coco/annotations/instances_val2014.json
+  fsdet_runtime_layout:
+    train_image_root: datasets/coco/trainval2014
+    eval_image_root: datasets/coco/val2014
+    split_root: datasets/cocosplit
+    train_split_json: datasets/cocosplit/datasplit/trainvalno5k.json
+    eval_split_json: datasets/cocosplit/datasplit/5k.json
+    default_shot_file_pattern: datasets/cocosplit/full_box_{shot}shot_{category}_trainval.json
+    seeded_shot_file_pattern: datasets/cocosplit/seed{seed}/full_box_{shot}shot_{category}_trainval.json
+
+classes:
+  total_thing_classes: 80
+  novel_class_count: 20
+  base_class_count: 60
+  novel_ids:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 9
+    - 16
+    - 17
+    - 18
+    - 19
+    - 20
+    - 21
+    - 44
+    - 62
+    - 63
+    - 64
+    - 67
+    - 72
+  novel_names:
+    - person
+    - bicycle
+    - car
+    - motorcycle
+    - airplane
+    - bus
+    - train
+    - boat
+    - bird
+    - cat
+    - dog
+    - horse
+    - sheep
+    - cow
+    - bottle
+    - chair
+    - couch
+    - potted plant
+    - dining table
+    - tv
+  base_ids:
+    - 8
+    - 10
+    - 11
+    - 13
+    - 14
+    - 15
+    - 22
+    - 23
+    - 24
+    - 25
+    - 27
+    - 28
+    - 31
+    - 32
+    - 33
+    - 34
+    - 35
+    - 36
+    - 37
+    - 38
+    - 39
+    - 40
+    - 41
+    - 42
+    - 43
+    - 46
+    - 47
+    - 48
+    - 49
+    - 50
+    - 51
+    - 52
+    - 53
+    - 54
+    - 55
+    - 56
+    - 57
+    - 58
+    - 59
+    - 60
+    - 61
+    - 65
+    - 70
+    - 73
+    - 74
+    - 75
+    - 76
+    - 77
+    - 78
+    - 79
+    - 80
+    - 81
+    - 82
+    - 84
+    - 85
+    - 86
+    - 87
+    - 88
+    - 89
+    - 90
+  base_names:
+    - truck
+    - traffic light
+    - fire hydrant
+    - stop sign
+    - parking meter
+    - bench
+    - elephant
+    - bear
+    - zebra
+    - giraffe
+    - backpack
+    - umbrella
+    - handbag
+    - tie
+    - suitcase
+    - frisbee
+    - skis
+    - snowboard
+    - sports ball
+    - kite
+    - baseball bat
+    - baseball glove
+    - skateboard
+    - surfboard
+    - tennis racket
+    - wine glass
+    - cup
+    - fork
+    - knife
+    - spoon
+    - bowl
+    - banana
+    - apple
+    - sandwich
+    - orange
+    - broccoli
+    - carrot
+    - hot dog
+    - pizza
+    - donut
+    - cake
+    - bed
+    - toilet
+    - laptop
+    - mouse
+    - remote
+    - keyboard
+    - cell phone
+    - microwave
+    - oven
+    - toaster
+    - sink
+    - refrigerator
+    - book
+    - clock
+    - vase
+    - scissors
+    - teddy bear
+    - hair drier
+    - toothbrush
+
+shots:
+  supported:
+    - 1
+    - 2
+    - 3
+    - 5
+    - 10
+    - 30
+  default: 30
+
+seeds:
+  total_groups: 10
+  default: 0
+  naming_rule:
+    seed0_suffix: ""
+    seedN_suffix: "_seed{seed}"
+
+dataset_registry:
+  base_train: coco_trainval_base
+  all_train: coco_trainval_all
+  all_train_template: coco_trainval_all_{shot}shot{seed_suffix}
+  novel_train_template: coco_trainval_novel_{shot}shot{seed_suffix}
+  base_test: coco_test_base
+  novel_test: coco_test_novel
+  all_test: coco_test_all
+
+stages:
+  stage1_base_training:
+    description: Train the detector on base classes only.
+    num_classes: 60
+    train_dataset: coco_trainval_base
+    test_dataset: coco_test_base
+    reference_config: third_party/FsDet/configs/COCO-detection/faster_rcnn_R_101_FPN_base.yaml
+  stage2_novel_weight_training:
+    description: Optional COCO step in FsDet/TFA for learning or initializing novel classifier weights.
+    num_classes: 20
+    train_dataset_template: coco_trainval_novel_{shot}shot{seed_suffix}
+    test_dataset: coco_test_novel
+    reference_config_template: third_party/FsDet/configs/COCO-detection/faster_rcnn_R_101_FPN_ft_novel_{shot}shot.yaml
+    ckpt_surgery_required: true
+  stage3_few_shot_finetune:
+    description: Fine-tune on balanced all-class few-shot subsets.
+    num_classes: 80
+    train_dataset_template: coco_trainval_all_{shot}shot{seed_suffix}
+    test_dataset: coco_test_all
+    reference_config_template: third_party/FsDet/configs/COCO-detection/faster_rcnn_R_101_FPN_ft_all_{shot}shot.yaml
+    alternative_unfreeze_template: third_party/FsDet/configs/COCO-detection/faster_rcnn_R_101_FPN_ft_all_{shot}shot_unfreeze.yaml
+
+project_defaults:
+  benchmark_dataset: COCO
+  benchmark_source_of_truth: configs/benchmark/coco_fsod_protocol.yaml
+  use_for:
+    - ann_fsod_baseline_comparison
+    - snn_fsod_protocol_reference
+    - cloud_training_wrapper_inputs
+
+notes:
+  - FsDet documentation describes raw COCO as train2014 and val2014, but its runtime dataset registration expects coco/trainval2014 and coco/val2014.
+  - If the cloud environment keeps train2014 and val2014 separate, create a merged or linked trainval2014 view before using FsDet-style dataset registration.
+  - Use this protocol as the project-owned source of truth instead of reading training rules from third_party repositories ad hoc.
+  - Gen1 remains useful for SNN detector sanity checks, but COCO few-shot protocol should be the formal benchmark for cross-method comparison.

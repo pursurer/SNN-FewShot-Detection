@@ -1,0 +1,28 @@
+stage: few-shot-finetune
+shot: 30
+seed: 0
+
+benchmark_target:
+  primary_metric: nAP
+  evaluation_split: coco_test_all
+
+budget_reference:
+  source_repo: third_party/FPD
+  source_config: third_party/FPD/configs/fpd/coco/fpd_r101_c4_2xb4_coco_30shot-fine-tuning.py
+  reference_max_iters: 18000
+  local_batch_size: 4
+  local_train_images: 1187
+  local_steps_per_epoch: 297
+  converted_epochs: 61
+
+train_kwargs:
+  epochs: 61
+  batch: 4
+  imgsz: 640
+  workers: 4
+  plots: false
+  device: "0"
+
+artifacts:
+  data_yaml: /workspace/datasets/coco_fsod_yolo/few_shot_finetune_30shot_seed0/data.yaml
+  init_weights: /workspace/snn_fsod_project/checkpoints_spike_fsod/stage3_init/base_to_all_30shot_seed0.pt
