@@ -1,0 +1,38 @@
+{
+  "project_name": "脉冲神经网络_少样本检测_目标识别",
+  "goal": "Use spiking neural networks under few-shot constraints for object detection or object recognition.",
+  "project_context": {
+    "problem_statement": "SNN plus few-shot detection or object recognition, not only few-shot classification.",
+    "core_route": [
+      "Start from a directly trained SNN detector baseline.",
+      "Use TET-style temporal supervision conservatively and prefer cls/objectness before bbox.",
+      "Use FEAT-style support/query adaptation before RENet-style relation modeling.",
+      "Do not treat Gen1 alone as the final few-shot benchmark."
+    ],
+    "core_components": {
+      "detector_baseline": "SpikeYOLO or another directly trained SNN detector baseline",
+      "training_enhancement": "TET-style temporal supervision for cls/objectness before bbox",
+      "few_shot_adaptation": "FEAT-style support/query prototype adaptation",
+      "relation_module": "Lightweight RENet-style query-support relation modeling"
+    },
+    "dataset_notes": [
+      "Gen1 is good for baseline validation but limited for novel-class few-shot evaluation.",
+      "Prefer a richer event-detection split for formal few-shot conclusions."
+    ]
+  },
+  "phase": {
+    "id": 2,
+    "name": "baseline-reproduction",
+    "status": "in_progress"
+  },
+  "current_track": "stage3-first-benchmark-result",
+  "current_hypothesis": "The current SNN baseline path can now produce a reproducible first COCO few-shot benchmark result, and the next bottleneck is model quality rather than missing engineering plumbing",
+  "last_experiment": {
+    "timestamp": "2026-03-10T14:30:54Z",
+    "title": "First stage3 benchmark result with class-aware surgery",
+    "summary": "The run completed 61 epochs without new tracebacks, produced results.csv plus best.pt and last.pt, and the project-owned metric aggregation on best.pt reported AP=0.01618, AP50=0.03003, bAP=0.01375, bAP50=0.02492, nAP=0.02349, and nAP50=0.04536"
+  },
+  "next_action": "Compare the first stage3 benchmark result against the chosen ANN baselines and perform root-cause analysis on the low nAP before enabling TET or FEAT/RENet training logic",
+  "blockers": [],
+  "updated_at": "2026-03-10T14:30:54Z"
+}
