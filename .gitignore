@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+*.so
+
+# macOS
+.DS_Store
+._*
+
+# IDE
+.vscode/
+.idea/
+
+# Large binary outputs (users should generate these on their own machines)
+outputs/
+checkpoints*/
+*.pt
+*.pth
+
+# Datasets (too large to include; see datasets/README.md for setup instructions)
+datasets/coco/
+datasets/cocosplit/
+datasets/coco_fsod_yolo/
+
+# Third-party repos (users should clone these separately; see README)
+third_party/
+
+# Cursor project-specific files
+.cursor/
+
+# Research memory checkpoint archives (keep latest only)
+.research-memory/checkpoints/2*-checkpoint.md
+
+# PDF papers
+*.pdf
